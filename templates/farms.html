@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Farms</h2>
+<form method="post">
+<div class="form-row"><label>Farm Name</label><input name="name" required></div>
+<div class="form-row"><label>Crop Type</label><input name="crop_type"></div>
+<div class="form-row"><label>Fertilizer Requirement</label><input name="fertilizer_req"></div>
+<div class="form-row"><label>Area (acre)</label><input name="area" type="number" step="0.01"></div>
+<button class="btn" type="submit">Add Farm</button>
+</form>
+
+
+<table class="table" style="margin-top:16px">
+<thead><tr><th>Name</th><th>Crop</th><th>Fert Req</th><th>Area</th><th></th></tr></thead>
+<tbody>
+{% for f in items %}
+<tr>
+<td>{{ f.name }}</td>
+<td>{{ f.crop_type or '' }}</td>
+<td>{{ f.fertilizer_req or '' }}</td>
+<td>{{ f.area or 0 }}</td>
+<td><a class="btn" href="{{ url_for('farm_delete', farm_id=f.farm_id) }}">Delete</a></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

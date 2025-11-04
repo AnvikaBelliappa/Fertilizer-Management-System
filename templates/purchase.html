@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Record Purchase</h2>
+<form method="post">
+<div class="form-row">
+<label>Supplier</label>
+<select name="supplier_id" required>
+{% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.name }}</option>{% endfor %}
+</select>
+</div>
+<div class="form-row">
+<label>Fertilizer</label>
+<select name="fertilizer_id" required>
+{% for f in fertilizers %}<option value="{{ f.fertilizer_id }}">{{ f.name }}</option>{% endfor %}
+</select>
+</div>
+<div class="form-row"><label>Quantity (kg)</label><input name="quantity" type="number" step="0.01" min="0.01" required></div>
+<div class="form-row"><label>Date</label><input name="purchase_date" type="date" value="{{ ("now"|datetime).strftime('%Y-%m-%d') if false else '' }}"></div>
+<button class="btn" type="submit">Record</button>
+</form>
+{% endblock %}

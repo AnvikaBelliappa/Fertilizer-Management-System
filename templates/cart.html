@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Cart</h2>
+{% if items and items|length > 0 %}
+<table class="table">
+<thead><tr><th>Item</th><th>Qty</th><th>Price/kg</th><th>Line Total</th><th>In Shop</th><th></th></tr></thead>
+<tbody>
+{% for r in items %}
+<tr>
+<td>{{ r.name }}</td>
+<td>{{ r.qty }}</td>
+<td>{{ '₹%.2f'|format(r.price_per_kg) }}</td>
+<td>{{ '₹%.2f'|format(r.qty * r.price_per_kg) }}</td>
+<td>{{ '%.2f'|format(r.stock_qty) }}</td>
+<td><a class="btn" href="{{ url_for('cart_remove', cart_item_id=r.cart_item_id) }}">Remove</a></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<p><b>Total: {{ '₹%.2f'|format(total) }}</b></p>
+<form method="post" action="{{ url_for('cart_checkout') }}">
+<button class="btn" type="submit">Checkout</button>
+</form>
+{% else %}
+<p>Cart is empty.</p>
+{% endif %}
+{% endblock %}

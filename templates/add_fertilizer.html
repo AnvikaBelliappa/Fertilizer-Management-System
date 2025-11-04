@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Add Fertilizer</h2>
+<form method="post">
+<div class="form-row"><label>Name</label><input name="name" required></div>
+<div class="form-row"><label>Composition</label><input name="composition" placeholder="e.g., 18-46-0 or 46% N"></div>
+<div class="form-row"><label>Price per kg</label><input name="price_per_kg" type="number" step="0.01" min="0" required></div>
+<div class="form-row"><label>Initial stock (kg)</label><input name="stock_qty" type="number" step="0.01" min="0" value="0" required></div>
+<button class="btn" type="submit">Save</button>
+</form>
+{% endblock %}

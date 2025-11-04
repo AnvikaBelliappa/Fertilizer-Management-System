@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Fertilizer App</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+  <a href="{{ url_for('index') }}">Home</a>
+  {% if info and info.user.role == 'farmer' %}
+    <a href="{{ url_for('profile') }}">Profile</a>
+    <a href="{{ url_for('farms') }}">Farms</a>
+    <a href="{{ url_for('shop') }}">Shop</a>
+    <a href="{{ url_for('cart_view') }}">Cart</a>
+    <a href="{{ url_for('inventory') }}">Inventory</a>
+    <a href="{{ url_for('notifications') }}">Notifications</a>
+  {% elif info and info.user.role == 'admin' %}
+    <a href="{{ url_for('admin_inventory') }}">Admin: Shop</a>
+    <a href="{{ url_for('admin_farmers') }}">Admin: Farmers</a>
+  {% endif %}
+  {% if info %}
+    <a style="float:right" href="{{ url_for('logout') }}">Logout</a>
+  {% else %}
+    <a style="float:right" href="{{ url_for('login') }}">Login</a>
+    <a style="float:right" href="{{ url_for('signup') }}">Sign up</a>
+  {% endif %}
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flash">
+      {% for cat,msg in messages %}<li class="{{cat}}">{{ msg }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

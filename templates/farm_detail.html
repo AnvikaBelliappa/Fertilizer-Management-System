@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ farm.name }} — Inventory</h2>
+<p><strong>Crop:</strong> {{ farm.crop_type or '-' }} &nbsp; | &nbsp;
+<strong>Area:</strong> {{ farm.area or 0 }}</p>
+
+<h3>Add Fertilizer</h3>
+<form method="post" action="{{ url_for('farm_add_fert', farm_id=farm.farm_id) }}">
+  <div style="display:grid; grid-template-columns:repeat(4, minmax(160px, 1fr)); gap:8px; align-items:end;">
+    <div><label>Name</label><input name="name" required></div>
+    <div><label>Price / kg</label><input name="price_per_kg" type="number" step="0.01" min="0" required></div>
+    <div><label>Kgs available</label><input name="qty_available" type="number" step="0.01" min="0" required></div>
+    <div><button type="submit">Save</button></div>
+  </div>
+</form>
+
+<h3 style="margin-top:16px;">Fertilizers</h3>
+
+{% for r in items %}
+  <div style="border:1px solid #e6e6e6; border-radius:8px; padding:12px; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong>{{ r.name }}</strong>
+        <div style="color:#777; font-size:0.92rem;">
+          Price/kg (current): ₹ {{ '%.2f'|format(r.price_per_kg) }} &nbsp;|&nbsp;
+          Available: {{ '%.2f'|format(r.qty_available) }} kg &nbsp;|&nbsp;
+          Used: {{ '%.2f'|format(r.qty_used) }} kg
+        </div>
+      </div>
+      <div><strong>Spent:</strong> ₹ {{ '%.2f'|format(spent_map.get(r.ff_id, 0)) }}</div>
+    </div>
+
+    <!-- Purchase history -->
+    <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+      <thead>
+        <tr>
+          <th style="text-align:left; border-bottom:1px solid #ddd;">Date</th>
+          <th style="text-align:right; border-bottom:1px solid #ddd;">Qty (kg)</th>
+          <th style="text-align:right; border-bottom:1px solid #ddd;">Price/kg</th>
+          <th style="text-align:right; border-bottom:1px solid #ddd;">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in purch_map.get(r.ff_id, []) %}
+          <tr>
+            <td style="padding:6px 0;">{{ p.purchased_at }}</td>
+            <td style="text-align:right;">{{ '%.2f'|format(p.qty) }}</td>
+            <td style="text-align:right;">{{ '%.2f'|format(p.price_per_kg) }}</td>
+            <td style="text-align:right;">{{ '%.2f'|format(p.line_total) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" style="padding:6px 0; color:#777;">No purchases yet.</td></tr>
+        {% endfor %}
+
+        <!-- Add purchase row (like add fertilizer, but per entry) -->
+        <tr>
+          <td colspan="4" style="padding-top:8px;">
+            <form method="post" action="{{ url_for('farm_add_purchase', farm_id=farm.farm_id) }}"
+      style="display:flex; gap:8px; flex-wrap:wrap; align-items:baseline;">
+  <input type="hidden" name="ff_id" value="{{ r.ff_id }}">
+  <label>Date <input type="date" name="purchased_at" value="{{ today }}"></label>
+  <label>Qty (kg) <input name="qty" type="number" step="0.01" min="0" required style="width:110px"></label>
+  <label>Price/kg <input name="price_per_kg" type="number" step="0.01" min="0" required style="width:120px"></label>
+  <button type="submit">Add Purchase</button>
+</form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Footer actions: Use / Delete -->
+    <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
+      <form method="post" action="{{ url_for('farm_use_stock', farm_id=farm.farm_id) }}" style="display:inline-flex; gap:6px; align-items:baseline;">
+        <input type="hidden" name="ff_id" value="{{ r.ff_id }}">
+        <input name="qty_used" type="number" step="0.01" min="0" placeholder="use kg" style="width:100px">
+        <button type="submit">Use</button>
+      </form>
+      <a href="{{ url_for('farm_delete_item', farm_id=farm.farm_id, ff_id=r.ff_id) }}">Delete fertilizer</a>
+    </div>
+  </div>
+{% endfor %}
+
+<h3 style="margin-top:12px;">Total Spent (all fertilizers)</h3>
+<p><strong>₹ {{ '%.2f'|format(total_spent) }}</strong></p>
+{% endblock %}

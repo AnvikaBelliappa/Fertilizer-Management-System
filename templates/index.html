@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Dashboard</h2>
+
+{% if info.user.role == 'farmer' %}
+  <!-- Top cards -->
+  <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
+    <div style="border:1px solid #ddd; padding:12px; border-radius:8px;">
+      <div>Total Stock</div>
+      <div><strong>{{ '%.2f'|format(cards.total_qty or 0) }} kg</strong></div>
+    </div>
+    <div style="border:1px solid #ddd; padding:12px; border-radius:8px;">
+      <div>No. of Farms</div>
+      <div><strong>{{ cards.farms or 0 }}</strong></div>
+    </div>
+    <div style="border:1px solid #ddd; padding:12px; border-radius:8px;">
+      <div>Shortage Alerts</div>
+      <div><strong>{{ cards.alerts or 0 }}</strong></div>
+    </div>
+  </div>
+
+  <!-- Farms section -->
+  <h3>Your Farms</h3>
+  <table class="table" style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+  <thead>
+    <tr>
+      <th style="text-align:left; border-bottom:1px solid #ddd;">Name</th>
+      <th style="text-align:left; border-bottom:1px solid #ddd;">Crop</th>
+      <th style="text-align:left; border-bottom:1px solid #ddd;">Area</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for f in farms %}
+    <tr>
+      <td><a href="{{ url_for('farm_detail', farm_id=f.farm_id) }}">{{ f.name }}</a></td>
+      <td>{{ f.crop_type or '' }}</td>
+      <td>{{ f.area or 0 }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" style="color:#777;">No farms yet—add one below.</td></tr>
+  {% endfor %}
+</tbody>
+</table>
+
+  <!-- Inline add farm form -->
+  <form method="post" action="{{ url_for('index_add_farm') }}">
+    <div style="display:grid; grid-template-columns:repeat(4, minmax(160px, 1fr)); gap:8px; align-items:end;">
+      <div>
+        <label>Name</label>
+        <input name="name" required>
+      </div>
+      <div>
+        <label>Crop Type</label>
+        <input name="crop_type">
+      </div>
+      <div>
+        <label>Fertilizer Requirement</label>
+        <input name="fertilizer_req">
+      </div>
+      <div>
+        <label>Area</label>
+        <input name="area" type="number" step="0.01" min="0">
+      </div>
+    </div>
+    <button class="btn" type="submit" style="margin-top:10px;">Add Farm</button>
+  </form>
+
+{% else %}
+  <!-- Admin view -->
+  <p>Shop Total Stock: {{ '%.2f'|format(cards.shop_qty or 0) }} kg</p>
+{% endif %}
+{% endblock %}
